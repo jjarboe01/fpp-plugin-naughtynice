@@ -9,10 +9,10 @@ no inbound firewall rules, works behind CGNAT.
 
 ## Status
 
-**M2 in progress.** Daemon, FPP client, image compositing, and lifecycle
-scripts are written and tested against mock FPP/cloud servers (see
-"Testing" below) — not yet run on real FPP hardware. Do that before trusting
-it on a live show.
+In use on a live show: a Raspberry Pi 5 running FPP 10.2 (remote mode)
+driving a 192x192 P5 matrix through a ColorLight 5A-75 receiver. It ran on
+FPP 9 (remote mode) before that. Installed from a pluginInfo.json URL (it
+isn't in FPP's official plugin list); see Install below.
 
 ## Install (once published / added as a plugin source)
 
@@ -292,14 +292,16 @@ optional hooks this plugin doesn't need and deliberately omits:
   Not needed — this plugin has nothing that makes sense as a standalone
   FPP Command.
 
-## Testing so far
+## Testing
 
-No FPP hardware or Pi available in the environment this was built in, so
-the daemon was tested against two mock Flask servers standing in for FPP's
-local API and the naughtynice-cloud API: ping/queue/ack/nack/telemetry
-flows, license-expired (402) and invalid-token (401) handling, photo
-download + silhouette fallback, the exact FPP 9.x array-args command
-format, and a full run of the real daemon entrypoint including graceful
-SIGTERM shutdown. All passed. **Still needed:** a real end-to-end test
-against an actual FPP box and P5 matrix, and a real-hardware check that
-`fpp_install.sh`'s apt dependency install works on the FPP OS image.
+- **Real hardware:** tested end to end on the FPP 10.2 / Pi 5 / P5 matrix
+  setup above (October 2026): install from the Plugin Manager (including
+  the Debian dependency install on FPP 10), zone auto-setup, photo and
+  text-only submissions shown on the matrix, delivery confirmation, and
+  full FPPD restarts. Earlier versions ran on FPP 9 in remote mode.
+- **Automated:** the daemon is tested against mock FPP and cloud servers:
+  ping/queue/ack/nack flows, expired-license (402) and invalid-token (401)
+  handling, photo download (host check, redirects, size cap) and silhouette
+  fallback, fixed nack reasons, no visitor names in the log, log rotation,
+  settings storage and migration, and uninstall (only models the plugin
+  created are removed).
